@@ -1,0 +1,77 @@
+<os-header title="Reports" sectionNumber="07."></os-header>
+
+<div class="reports-page" *ngIf="report">
+  <!-- Top Stats -->
+  <div class="report-stats">
+    <div class="report-stat">
+      <span class="section-label">TOTAL SALES</span>
+      <span class="report-stat__value">${{ report.totalSales | number:'1.2-2' }}</span>
+    </div>
+    <div class="report-stat">
+      <span class="section-label">TOTAL ORDERS</span>
+      <span class="report-stat__value">{{ report.totalOrders }}</span>
+    </div>
+    <div class="report-stat">
+      <span class="section-label">AVG ORDER</span>
+      <span class="report-stat__value">${{ report.averageOrderValue | number:'1.2-2' }}</span>
+    </div>
+  </div>
+
+  <!-- Tab Navigation -->
+  <div class="report-tabs">
+    <button class="report-tab" [class.active]="activeTab === 'sales'" (click)="activeTab = 'sales'">PAYMENT BREAKDOWN</button>
+    <button class="report-tab" [class.active]="activeTab === 'items'" (click)="activeTab = 'items'">TOP ITEMS</button>
+    <button class="report-tab" [class.active]="activeTab === 'hourly'" (click)="activeTab = 'hourly'">HOURLY SALES</button>
+  </div>
+
+  <!-- Payment Breakdown -->
+  <div class="report-content" *ngIf="activeTab === 'sales'">
+    <div class="breakdown-grid">
+      <div *ngFor="let p of report.paymentBreakdown" class="breakdown-card">
+        <div class="breakdown-card__header">
+          <span class="breakdown-card__method">{{ p.method | uppercase }}</span>
+        </div>
+        <div class="breakdown-card__body">
+          <span class="breakdown-card__total">${{ p.total | number:'1.2-2' }}</span>
+          <span class="breakdown-card__count">{{ p.count }} TRANSACTIONS</span>
+        </div>
+        <div class="breakdown-card__bar">
+          <div class="breakdown-card__bar-fill"
+               [style.width.%]="(p.total / report.totalSales) * 100"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Items -->
+  <div class="report-content" *ngIf="activeTab === 'items'">
+    <div class="items-table">
+      <div class="items-table__header">
+        <span class="col-rank">RANK</span>
+        <span class="col-name">ITEM</span>
+        <span class="col-count">SOLD</span>
+        <span class="col-revenue">REVENUE</span>
+      </div>
+      <div *ngFor="let item of report.topItems; let i = index" class="items-table__row">
+        <span class="col-rank rank-number">{{ (i + 1).toString().padStart(2, '0') }}</span>
+        <span class="col-name">{{ item.name | uppercase }}</span>
+        <span class="col-count">{{ item.count }}</span>
+        <span class="col-revenue">${{ item.revenue | number:'1.2-2' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hourly Chart -->
+  <div class="report-content" *ngIf="activeTab === 'hourly'">
+    <div class="chart-container">
+      <div class="chart-bars">
+        <div *ngFor="let h of report.hourlyBreakdown" class="chart-bar-wrapper">
+          <div class="chart-bar" [style.height.%]="barHeight(h.sales)">
+            <span class="chart-bar__value">${{ h.sales }}</span>
+          </div>
+          <span class="chart-bar__label">{{ h.hour }}:00</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,120 @@
+@use '../../design-system' as *;
+
+.remove-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.15s ease;
+}
+
+.remove-dialog {
+  width: 100%;
+  max-width: 400px;
+  background: $swiss-white;
+  border: 4px solid $swiss-black;
+}
+
+.remove-dialog__header {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  padding: $space-6 $space-6 $space-4;
+
+  h3 {
+    font-size: 1.25rem;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+  }
+}
+
+.remove-icon {
+  font-size: 28px;
+  color: $swiss-red;
+}
+
+.remove-dialog__body {
+  padding: 0 $space-6 $space-5;
+}
+
+.remove-dialog__item {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: $space-4;
+}
+
+.remove-dialog__label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: $swiss-gray-dark;
+  margin-bottom: $space-2;
+}
+
+.remove-dialog__textarea {
+  width: 100%;
+  border: 2px solid $swiss-black;
+  background: $swiss-white;
+  padding: $space-3;
+  font-family: $font-family;
+  font-size: 13px;
+  line-height: 1.4;
+  resize: none;
+  outline: none;
+
+  &:focus {
+    border-color: $swiss-red;
+  }
+
+  &::placeholder {
+    color: $swiss-gray;
+  }
+}
+
+.remove-dialog__actions {
+  display: flex;
+  border-top: 4px solid $swiss-black;
+}
+
+.remove-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2;
+  padding: $space-4;
+  border: none;
+  font-family: $font-family;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  .material-icons-outlined { font-size: 18px; }
+
+  &--cancel {
+    background: $swiss-muted;
+    color: $swiss-black;
+    border-right: 4px solid $swiss-black;
+
+    &:hover { background: $swiss-gray; }
+  }
+
+  &--confirm {
+    background: $swiss-red;
+    color: $swiss-white;
+
+    &:hover { background: darken($swiss-red, 8%); }
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

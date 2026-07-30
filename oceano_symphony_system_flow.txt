@@ -1,0 +1,181 @@
+================================================================
+OCEANO SYMPHONY - RESTAURANT MANAGEMENT SYSTEM
+FULL SYSTEM FLOW (TEXT VERSION)
+================================================================
+
+START
+  |
+  v
+[1] AUTHENTICATION
+    - PIN or biometric login
+    - Auto session timeout on shared/fixed devices
+  |
+  v
+[2] TABLE MANAGEMENT
+    - Live table map (Indoor / Outdoor / Beach)
+    - Select or assign table
+  |
+  v
+  <DECISION> Change table requested?
+    |-- YES --> [2a] TRANSFER / MERGE TABLE
+    |             - Updates live table map in real time
+    |             - Returns to Table Management
+    |-- NO  --> continue
+  |
+  v
+[3] BUILD ORDER
+    - Photo-based menu grid, modifiers, special instructions
+  |
+  v
+  <DECISION> Menu update needed? (e.g. 86 an item, price/photo change)
+    |-- YES --> [3a] MENU MANAGEMENT
+    |             - Add / edit / 86 items
+    |             - Propagates to all devices instantly
+    |             - Returns to order flow
+    |-- NO  --> continue
+  |
+  v
+  <DECISION> No network connection?
+    |-- YES --> [3b] CACHE ORDER LOCALLY
+    |             - Syncs automatically once back online
+    |             - Returns to order flow
+    |-- NO  --> continue
+  |
+  v
+[4] CONFIRM ORDER
+    - Locks items from direct edit
+    - Fires ticket to kitchen / bar / juice bar
+  |
+  v
+[5] ROUTE TICKETS
+    - Kitchen Display, Bar Display, Juice Bar Display (parallel)
+  |
+  v
+  <DECISION> Station or network unavailable?
+    |-- YES --> [5a] BACKUP PRINTER
+    |             - Prints ticket at designated station
+    |             - Returns to routing flow
+    |-- NO  --> continue
+  |
+  v
+[6] PREPARE & MARK ITEMS
+    - Kitchen / Bartender / Juice Bar staff
+    - Mark in progress --> mark complete
+  |
+  v
+  <DECISION> Wait time exceeded?
+    |-- YES --> [6a] FLAG ORDER
+    |             - Color-coded flag (green / amber / red)
+    |             - Returns to prep flow
+    |-- NO  --> continue
+  |
+  v
+  <DECISION> Edit or cancellation needed after confirmation?
+    |-- YES --> [6b] MANAGER AUTHENTICATION
+    |             - Manager's own PIN or biometric credential
+    |             |
+    |             v
+    |           [6c] CATEGORY CHECK
+    |             - Is this manager authorized for this item
+    |               category (e.g. bar vs. food)?
+    |             - Approve --> apply edit/void, log to audit trail
+    |             - Deny    --> revert to prior order state
+    |             - Either way, returns to main flow
+    |-- NO  --> continue
+  |
+  v
+[7] REVIEW BILL
+    - Itemized total, includes tax
+  |
+  v
+  <DECISION> Discount or comp requested?
+    |-- YES --> [7a] DISCOUNT / COMP
+    |             - Checks requesting role first
+    |             - If not authorized, manager approves + logs reason
+    |             - Returns to billing flow
+    |-- NO  --> continue
+  |
+  v
+  <DECISION> Split the bill?
+    |-- YES --> [7b] SPLIT THE BILL
+    |             - By item, by seat, or evenly
+    |             - Returns to payment flow
+    |-- NO  --> continue
+  |
+  v
+[8] CUSTOMER PAYS
+    - At the cashier/counter, OR via staff-carried QR/card device
+  |
+  v
+  <DECISION> Customer left without paying?
+    |-- YES --> [8a] MARK UNSETTLED
+    |             - Flagged for follow-up
+    |             - (END - unsettled payment queue)
+    |-- NO  --> continue
+  |
+  v
+[9] CASHIER CONFIRMS PAYMENT
+    - Cashier authenticates with their own PIN
+  |
+  v
+  <DECISION> PIN authenticated?
+    |-- NO  --> [9a] AUTH FAILED
+    |             - Retry authentication
+    |             - (loops back to Cashier Confirms Payment)
+    |-- YES --> continue
+  |
+  v
+[10] SETTLE BILL
+    - Payment officially cleared by cashier
+  |
+  v
+[11] GENERATE RECEIPT
+    - Digital or printed
+  |
+  v
+[12] UPDATE RECORDS
+    - Table freed / made available
+    - Transaction written to sales report
+    - (by section, server, payment type)
+  |
+  v
+  <DECISION> Any override occurred on this order?
+    |-- YES --> [12a] LOG TO VOID/OVERRIDE REPORT
+    |             - By staff member and reason
+    |             - Returns to reporting flow
+    |-- NO  --> continue
+  |
+  v
+[13] REPORTING COMPLETE
+    - Sales & audit reports available (CSV / PDF export)
+  |
+  v
+END
+
+================================================================
+KEY / LEGEND
+================================================================
+[N]        = Main process step
+<DECISION> = Branch point (Yes/No)
+[Na]       = Side path triggered by a "Yes" branch; rejoins the
+             main flow once handled, unless marked as an end state
+(END)      = Terminal branch that does not rejoin the main flow
+             (e.g. unsettled payment, until manually resolved)
+
+================================================================
+CASES COVERED IN THIS FLOW
+================================================================
+- Authentication: PIN/biometric, auto timeout
+- Table management: live map, transfer/merge mid-service
+- Order building: menu updates (86'ing items), offline caching
+  with auto-sync
+- Kitchen/bar/juice bar ticket routing, backup printer fallback,
+  wait-time flagging
+- Manager override: PIN/biometric auth, category-restricted
+  authorization, immutable audit log
+- Billing: discount/comp role checks, split bill by item/seat/even
+- Payment collection via cashier, counter, or staff QR/device
+- Unsettled payment if customer leaves without paying
+- Cashier PIN confirmation required before a bill is settled
+- Payment authentication retry on failed PIN
+- Reporting: sales reports and void/override reports
