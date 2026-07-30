@@ -1,3 +1,0 @@
-﻿<Project>
-  <Import Project="../buildMultiTargeting/OceanoSymphony.Api.props" />
-</Project>
