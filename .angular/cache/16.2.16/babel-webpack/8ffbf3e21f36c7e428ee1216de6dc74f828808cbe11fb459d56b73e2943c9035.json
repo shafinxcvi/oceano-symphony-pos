@@ -1,1 +1,0 @@
-{"ast":null,"code":"export const environment = {\n  production: false,\n  apiUrl: 'http://localhost:5001/api',\n  signalRUrl: 'http://localhost:5001/hubs'\n};","map":null,"metadata":{},"sourceType":"module","externalDependencies":[]}

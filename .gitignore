@@ -427,3 +427,9 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+
+# Project-specific
+*.db
+dist/
+.DS_Store
+.angular/cache/
