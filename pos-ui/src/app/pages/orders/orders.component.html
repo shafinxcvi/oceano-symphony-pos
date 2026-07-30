@@ -1,0 +1,94 @@
+<os-header title="Orders" sectionNumber="04."></os-header>
+
+<div class="orders-page">
+  <!-- Filter Tabs -->
+  <div class="filter-bar">
+    <button *ngFor="let f of getStatusCounts()"
+            class="filter-tab"
+            [class.active]="activeFilter === f.status"
+            (click)="setFilter(f.status)">
+      {{ f.status | uppercase }}
+      <span class="filter-count">{{ f.count }}</span>
+    </button>
+  </div>
+
+  <!-- Orders grouped by Table -->
+  <div class="orders-tables">
+    <div *ngFor="let group of tableGroups" class="table-group">
+      <div class="table-group__header" (click)="toggleTable(group.tableName)">
+        <div class="table-group__header-left">
+          <span class="material-icons-outlined table-group__chevron"
+                [class.collapsed]="!isTableExpanded(group.tableName)">expand_more</span>
+          <span class="table-group__name">{{ group.tableName }}</span>
+          <span class="table-group__meta">{{ group.orders.length }} ORDERS · {{ group.totalItems }} ITEMS</span>
+        </div>
+        <span class="table-group__total">${{ group.totalAmount | number:'1.2-2' }}</span>
+      </div>
+
+      <div class="table-group__body" *ngIf="isTableExpanded(group.tableName)">
+        <!-- Table header row -->
+        <div class="order-row order-row--header">
+          <span class="order-row__id">ORDER</span>
+          <span class="order-row__time">TIME</span>
+          <span class="order-row__items">ITEMS</span>
+          <span class="order-row__total">TOTAL</span>
+          <span class="order-row__status">STATUS</span>
+          <span class="order-row__actions">ACTIONS</span>
+        </div>
+
+        <!-- Order rows -->
+        <ng-container *ngFor="let order of group.orders">
+          <div class="order-row" [class.order-row--cancelled]="order.status === 'cancelled'">
+            <span class="order-row__id">#{{ order.id }}</span>
+            <span class="order-row__time">{{ formatTime(order.createdAt) }}</span>
+            <span class="order-row__items">{{ order.items.length }} ITEMS</span>
+            <span class="order-row__total">${{ order.total | number:'1.2-2' }}</span>
+            <span class="order-row__status">
+              <span class="order-badge" [attr.data-status]="order.status">{{ order.status }}</span>
+            </span>
+            <span class="order-row__actions">
+              <button *ngIf="order.status === 'pending'"
+                      class="swiss-btn-primary action-xs"
+                      (click)="updateStatus(order, 'confirmed')">CONFIRM</button>
+              <button *ngIf="order.status === 'confirmed'"
+                      class="swiss-btn-primary action-xs"
+                      (click)="updateStatus(order, 'preparing')">PREPARE</button>
+              <button *ngIf="order.status === 'ready'"
+                      class="swiss-btn-primary action-xs action-xs--green"
+                      (click)="updateStatus(order, 'completed')">DONE</button>
+              <button *ngIf="canCancel && (order.status === 'pending' || order.status === 'confirmed')"
+                      class="swiss-btn-secondary action-xs action-xs--red"
+                      (click)="cancelOrder(order)">CANCEL</button>
+            </span>
+          </div>
+
+          <!-- Order items (expandable) -->
+          <div class="order-items-row" *ngIf="order.items.length > 0">
+            <div *ngFor="let item of order.items"
+                 class="order-item-inline"
+                 [class.order-item-inline--cancelled]="item.status === 'cancelled'">
+              <span class="item-qty">{{ item.quantity }}×</span>
+              <span class="item-name">{{ item.name }}</span>
+              <span class="item-price">${{ item.totalPrice | number:'1.2-2' }}</span>
+              <button *ngIf="canRemoveItem(order) && item.status !== 'cancelled'"
+                      class="item-remove"
+                      (click)="openRemoveDialog(order.id, item.id, item.name)">
+                REMOVE
+              </button>
+              <span *ngIf="item.status === 'cancelled' && item.cancellationReason"
+                    class="item-reason">{{ item.cancellationReason }}</span>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Remove Item Dialog -->
+<os-remove-item-dialog
+  [open]="showRemoveDialog"
+  [itemName]="removeTargetItemName"
+  (confirm)="confirmRemoveItem($event)"
+  (cancel)="cancelRemoveItem()">
+</os-remove-item-dialog>

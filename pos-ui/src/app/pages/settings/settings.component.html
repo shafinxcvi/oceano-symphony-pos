@@ -1,0 +1,337 @@
+<os-header title="Settings" sectionNumber="08."></os-header>
+
+<div class="admin-page" *ngIf="auth.hasRole('admin')">
+  <!-- Tab Bar -->
+  <div class="tab-bar">
+    <button class="tab-btn" [class.active]="activeTab === 'tables'" (click)="activeTab = 'tables'">
+      <span class="material-icons-outlined">table_chart</span> TABLES
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'menu'" (click)="activeTab = 'menu'">
+      <span class="material-icons-outlined">restaurant_menu</span> MENU
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'categories'" (click)="activeTab = 'categories'">
+      <span class="material-icons-outlined">category</span> CATEGORIES
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'users'" (click)="activeTab = 'users'">
+      <span class="material-icons-outlined">people</span> USERS
+    </button>
+  </div>
+
+  <!-- TABLES TAB -->
+  <div *ngIf="activeTab === 'tables'" class="tab-content animate-fade-in">
+    <div class="section-header">
+      <span class="section-label">TABLE MANAGEMENT</span>
+      <h3>RESTAURANT TABLES</h3>
+      <button class="add-btn" (click)="openTableForm()">
+        <span class="material-icons-outlined">add</span> ADD TABLE
+      </button>
+    </div>
+
+    <div class="data-grid">
+      <div class="data-header">
+        <span class="col-id">ID</span>
+        <span class="col-name">NAME</span>
+        <span class="col-cap">CAPACITY</span>
+        <span class="col-section">SECTION</span>
+        <span class="col-area">AREA</span>
+        <span class="col-status">STATUS</span>
+        <span class="col-actions">ACTIONS</span>
+      </div>
+      <div *ngFor="let table of tables" class="data-row">
+        <span class="col-id">#{{ table.id }}</span>
+        <span class="col-name">{{ table.name }}</span>
+        <span class="col-cap">{{ table.capacity }}</span>
+        <span class="col-section">{{ table.section }}</span>
+        <span class="col-area">{{ table.area || '—' }}</span>
+        <span class="col-status">
+          <span class="status-badge" [attr.data-status]="table.status">{{ table.status }}</span>
+        </span>
+        <span class="col-actions">
+          <button class="action-btn" (click)="openTableForm(table)">
+            <span class="material-icons-outlined">edit</span>
+          </button>
+          <button class="action-btn action-btn--red" (click)="confirmDelete('table', table.id, table.name)">
+            <span class="material-icons-outlined">delete</span>
+          </button>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MENU TAB -->
+  <div *ngIf="activeTab === 'menu'" class="tab-content animate-fade-in">
+    <div class="section-header">
+      <span class="section-label">MENU MANAGEMENT</span>
+      <h3>FOOD & DRINKS</h3>
+      <button class="add-btn" (click)="openItemForm()">
+        <span class="material-icons-outlined">add</span> ADD ITEM
+      </button>
+    </div>
+
+    <div class="data-grid">
+      <div class="data-header">
+        <span class="col-id">ID</span>
+        <span class="col-name">NAME</span>
+        <span class="col-price">PRICE</span>
+        <span class="col-category">CATEGORY</span>
+        <span class="col-available">AVAIL</span>
+        <span class="col-86">86</span>
+        <span class="col-actions">ACTIONS</span>
+      </div>
+      <div *ngFor="let item of menuItems" class="data-row">
+        <span class="col-id">#{{ item.id }}</span>
+        <span class="col-name">{{ item.name }}</span>
+        <span class="col-price">${{ item.price | number:'1.2-2' }}</span>
+        <span class="col-category">{{ item.categoryName }}</span>
+        <span class="col-available">
+          <span class="avail-dot" [class.available]="item.isAvailable"></span>
+        </span>
+        <span class="col-86">
+          <span *ngIf="item.is86d" class="badge-86">86</span>
+        </span>
+        <span class="col-actions">
+          <button class="action-btn" (click)="openItemForm(item)">
+            <span class="material-icons-outlined">edit</span>
+          </button>
+          <button class="action-btn action-btn--red" (click)="confirmDelete('item', item.id, item.name)">
+            <span class="material-icons-outlined">delete</span>
+          </button>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CATEGORIES TAB -->
+  <div *ngIf="activeTab === 'categories'" class="tab-content animate-fade-in">
+    <div class="section-header">
+      <span class="section-label">CATEGORY MANAGEMENT</span>
+      <h3>MENU CATEGORIES</h3>
+      <button class="add-btn" (click)="openCategoryForm()">
+        <span class="material-icons-outlined">add</span> ADD CATEGORY
+      </button>
+    </div>
+
+    <div class="data-grid">
+      <div class="data-header">
+        <span class="col-id">ID</span>
+        <span class="col-name">NAME</span>
+        <span class="col-sort">SORT</span>
+        <span class="col-active">ACTIVE</span>
+        <span class="col-actions">ACTIONS</span>
+      </div>
+      <div *ngFor="let cat of categories" class="data-row">
+        <span class="col-id">#{{ cat.id }}</span>
+        <span class="col-name">{{ cat.name }}</span>
+        <span class="col-sort">{{ cat.sortOrder }}</span>
+        <span class="col-active">
+          <span class="avail-dot" [class.available]="cat.isActive"></span>
+        </span>
+        <span class="col-actions">
+          <button class="action-btn" (click)="openCategoryForm(cat)">
+            <span class="material-icons-outlined">edit</span>
+          </button>
+          <button class="action-btn action-btn--red" (click)="confirmDelete('category', cat.id, cat.name)">
+            <span class="material-icons-outlined">delete</span>
+          </button>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- USERS TAB -->
+  <div *ngIf="activeTab === 'users'" class="tab-content animate-fade-in">
+    <div class="section-header">
+      <span class="section-label">USER MANAGEMENT</span>
+      <h3>STAFF ACCOUNTS</h3>
+      <button class="add-btn" (click)="openUserForm()">
+        <span class="material-icons-outlined">add</span> ADD USER
+      </button>
+    </div>
+
+    <div class="data-grid users-grid">
+      <div class="data-header">
+        <span class="col-id">ID</span>
+        <span class="col-name">NAME</span>
+        <span class="col-role">ROLE</span>
+        <span class="col-active">ACTIVE</span>
+        <span class="col-actions">ACTIONS</span>
+      </div>
+      <div *ngFor="let user of users" class="data-row">
+        <span class="col-id">#{{ user.id }}</span>
+        <span class="col-name">{{ user.name }}</span>
+        <span class="col-role">
+          <span class="role-badge" [attr.data-role]="user.role">{{ user.role }}</span>
+        </span>
+        <span class="col-active">
+          <span class="avail-dot" [class.available]="user.active"></span>
+        </span>
+        <span class="col-actions">
+          <button class="action-btn" (click)="openUserForm(user)">
+            <span class="material-icons-outlined">edit</span>
+          </button>
+          <button class="action-btn action-btn--red" (click)="confirmDelete('user', user.id, user.name)">
+            <span class="material-icons-outlined">delete</span>
+          </button>
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="access-denied" *ngIf="!auth.hasRole('admin')">
+  <span class="material-icons-outlined access-icon">lock</span>
+  <h3>ACCESS DENIED</h3>
+  <p>Admin privileges required.</p>
+</div>
+
+<!-- Table Form Overlay -->
+<div class="form-overlay" *ngIf="showTableForm" (click)="showTableForm = false">
+  <div class="form-dialog" (click)="$event.stopPropagation()">
+    <div class="form-dialog__header">
+      <span class="material-icons-outlined form-icon">table_chart</span>
+      <h3>{{ editingTable ? 'EDIT TABLE' : 'ADD TABLE' }}</h3>
+    </div>
+    <div class="form-dialog__body">
+      <label>NAME</label>
+      <input type="text" [(ngModel)]="tableName" placeholder="e.g. T1, Patio 3">
+      <label>CAPACITY</label>
+      <input type="number" [(ngModel)]="tableCapacity" min="1" max="50">
+      <label>SECTION</label>
+      <select [(ngModel)]="tableSection">
+        <option *ngFor="let s of sections" [value]="s">{{ s }}</option>
+      </select>
+      <label>AREA (optional)</label>
+      <input type="text" [(ngModel)]="tableArea" placeholder="e.g. Ship Area, Tree Area">
+    </div>
+    <div class="form-dialog__actions">
+      <button class="form-btn form-btn--cancel" (click)="showTableForm = false">
+        <span class="material-icons-outlined">close</span> CANCEL
+      </button>
+      <button class="form-btn form-btn--save" (click)="saveTable()" [disabled]="!tableName">
+        <span class="material-icons-outlined">check</span> SAVE
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Category Form Overlay -->
+<div class="form-overlay" *ngIf="showCategoryForm" (click)="showCategoryForm = false">
+  <div class="form-dialog" (click)="$event.stopPropagation()">
+    <div class="form-dialog__header">
+      <span class="material-icons-outlined form-icon">category</span>
+      <h3>{{ editingCategory ? 'EDIT CATEGORY' : 'ADD CATEGORY' }}</h3>
+    </div>
+    <div class="form-dialog__body">
+      <label>NAME</label>
+      <input type="text" [(ngModel)]="categoryName" placeholder="e.g. Appetizers, Main Course">
+      <label>SORT ORDER</label>
+      <input type="number" [(ngModel)]="categorySortOrder" min="0">
+      <label>ACTIVE</label>
+      <div class="toggle-row">
+        <button class="toggle-btn" [class.on]="categoryIsActive" (click)="categoryIsActive = !categoryIsActive">
+          {{ categoryIsActive ? 'YES' : 'NO' }}
+        </button>
+      </div>
+    </div>
+    <div class="form-dialog__actions">
+      <button class="form-btn form-btn--cancel" (click)="showCategoryForm = false">
+        <span class="material-icons-outlined">close</span> CANCEL
+      </button>
+      <button class="form-btn form-btn--save" (click)="saveCategory()" [disabled]="!categoryName">
+        <span class="material-icons-outlined">check</span> SAVE
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Menu Item Form Overlay -->
+<div class="form-overlay" *ngIf="showItemForm" (click)="showItemForm = false">
+  <div class="form-dialog" (click)="$event.stopPropagation()">
+    <div class="form-dialog__header">
+      <span class="material-icons-outlined form-icon">restaurant_menu</span>
+      <h3>{{ editingItem ? 'EDIT ITEM' : 'ADD ITEM' }}</h3>
+    </div>
+    <div class="form-dialog__body">
+      <label>NAME</label>
+      <input type="text" [(ngModel)]="itemName" placeholder="e.g. Grilled Salmon">
+      <label>PRICE</label>
+      <input type="number" [(ngModel)]="itemPrice" min="0" step="0.01">
+      <label>CATEGORY</label>
+      <select [(ngModel)]="itemCategoryId">
+        <option *ngFor="let cat of categories" [value]="cat.id">{{ cat.name }}</option>
+      </select>
+      <label>DESCRIPTION</label>
+      <textarea [(ngModel)]="itemDescription" rows="2" placeholder="Optional description"></textarea>
+      <label>AVAILABLE</label>
+      <div class="toggle-row">
+        <button class="toggle-btn" [class.on]="itemIsAvailable" (click)="itemIsAvailable = !itemIsAvailable">
+          {{ itemIsAvailable ? 'YES' : 'NO' }}
+        </button>
+      </div>
+    </div>
+    <div class="form-dialog__actions">
+      <button class="form-btn form-btn--cancel" (click)="showItemForm = false">
+        <span class="material-icons-outlined">close</span> CANCEL
+      </button>
+      <button class="form-btn form-btn--save" (click)="saveItem()" [disabled]="!itemName || !itemPrice">
+        <span class="material-icons-outlined">check</span> SAVE
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation -->
+<div class="form-overlay" *ngIf="showDeleteConfirm" (click)="cancelDelete()">
+  <div class="form-dialog form-dialog--small" (click)="$event.stopPropagation()">
+    <div class="form-dialog__header">
+      <span class="material-icons-outlined form-icon form-icon--red">warning</span>
+      <h3>DELETE {{ deleteTarget?.type | uppercase }}?</h3>
+    </div>
+    <p class="delete-message">Are you sure you want to delete "{{ deleteTarget?.name }}"? This action cannot be undone.</p>
+    <div class="form-dialog__actions">
+      <button class="form-btn form-btn--cancel" (click)="cancelDelete()">
+        <span class="material-icons-outlined">close</span> CANCEL
+      </button>
+      <button class="form-btn form-btn--delete" (click)="executeDelete()">
+        <span class="material-icons-outlined">delete</span> DELETE
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- User Form Overlay -->
+<div class="form-overlay" *ngIf="showUserForm" (click)="showUserForm = false">
+  <div class="form-dialog" (click)="$event.stopPropagation()">
+    <div class="form-dialog__header">
+      <span class="material-icons-outlined form-icon">person</span>
+      <h3>{{ editingUser ? 'EDIT USER' : 'ADD USER' }}</h3>
+    </div>
+    <div class="form-dialog__body">
+      <label>FULL NAME</label>
+      <input type="text" [(ngModel)]="userName" placeholder="e.g. John Doe">
+      <label>CURRENT PIN</label>
+      <input *ngIf="editingUser" type="text" value="****" disabled class="input-disabled">
+      <input *ngIf="!editingUser" type="text" [(ngModel)]="userPin" placeholder="4-digit PIN" maxlength="4" pattern="\d{4}" (input)="pinError = ''">
+      <label *ngIf="editingUser">NEW PIN (leave blank to keep current)</label>
+      <input *ngIf="editingUser" type="text" [(ngModel)]="userPin" placeholder="4-digit PIN" maxlength="4" pattern="\d{4}" (input)="pinError = ''">
+      <label>ROLE</label>
+      <select [(ngModel)]="userRole">
+        <option *ngFor="let r of roles" [value]="r">{{ r | uppercase }}</option>
+      </select>
+      <div class="pin-error" *ngIf="pinError">{{ pinError }}</div>
+      <label>ACTIVE</label>
+      <div class="toggle-row">
+        <button class="toggle-btn" [class.on]="userIsActive" (click)="userIsActive = !userIsActive">
+          {{ userIsActive ? 'YES' : 'NO' }}
+        </button>
+      </div>
+    </div>
+    <div class="form-dialog__actions">
+      <button class="form-btn form-btn--cancel" (click)="showUserForm = false">
+        <span class="material-icons-outlined">close</span> CANCEL
+      </button>
+      <button class="form-btn form-btn--save" (click)="saveUser()" [disabled]="!canSaveUser">
+        <span class="material-icons-outlined">check</span> SAVE
+      </button>
+    </div>
+  </div>
+</div>

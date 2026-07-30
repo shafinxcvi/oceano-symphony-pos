@@ -1,0 +1,409 @@
+@use '../../shared/design-system' as *;
+
+.admin-page {
+  padding: $space-8 $space-10;
+}
+
+// --- Tab Bar ---
+.tab-bar {
+  display: flex;
+  gap: 0;
+  border: 4px solid $swiss-black;
+  margin-bottom: $space-8;
+}
+
+.tab-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2;
+  padding: $space-4;
+  background: $swiss-white;
+  border: none;
+  border-right: 4px solid $swiss-black;
+  font-family: $font-family;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  .material-icons-outlined { font-size: 20px; }
+
+  &:last-child { border-right: none; }
+  &:hover { background: $swiss-muted; }
+
+  &.active {
+    background: $swiss-black;
+    color: $swiss-white;
+  }
+}
+
+// --- Section Header ---
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: $space-4;
+  margin-bottom: $space-6;
+
+  .section-label {
+    display: none;
+  }
+
+  h3 {
+    font-size: 1.25rem;
+    font-weight: 900;
+    flex: 1;
+  }
+}
+
+.add-btn {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  padding: $space-3 $space-5;
+  background: $swiss-black;
+  color: $swiss-white;
+  border: none;
+  font-family: $font-family;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: background 0.15s ease;
+
+  .material-icons-outlined { font-size: 18px; }
+
+  &:hover { background: lighten($swiss-black, 15%); }
+}
+
+// --- Data Grid ---
+.data-grid {
+  border: 4px solid $swiss-black;
+}
+
+.data-header {
+  display: grid;
+  grid-template-columns: 60px 1fr 100px 150px 80px 80px 100px;
+  padding: $space-3 $space-5;
+  background: $swiss-muted;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: $swiss-gray-dark;
+  border-bottom: 4px solid $swiss-black;
+}
+
+.data-row {
+  display: grid;
+  grid-template-columns: 60px 1fr 100px 150px 80px 80px 100px;
+  padding: $space-3 $space-5;
+  border-bottom: 2px solid $swiss-gray;
+  font-size: 12px;
+  align-items: center;
+  transition: background 0.1s ease;
+
+  &:hover { background: $swiss-muted; }
+  &:last-child { border-bottom: none; }
+}
+
+.col-id {
+  font-weight: 900;
+  color: $swiss-gray-dark;
+}
+
+.col-name {
+  font-weight: 700;
+}
+
+.col-price {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.col-section,
+.col-category,
+.col-area {
+  font-size: 11px;
+  color: $swiss-gray-dark;
+}
+
+.col-status { text-align: center; }
+
+.status-badge {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 2px $space-2;
+  border: 2px solid;
+
+  &[data-status="available"] { border-color: #00AA00; color: #00AA00; }
+  &[data-status="occupied"] { border-color: $swiss-red; color: $swiss-red; }
+  &[data-status="reserved"] { border-color: #E5A100; color: #E5A100; }
+  &[data-status="out_of_service"] { border-color: $swiss-gray-dark; color: $swiss-gray-dark; }
+}
+
+.avail-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  background: $swiss-red;
+  border: 2px solid $swiss-red;
+
+  &.available { background: #00AA00; border-color: #00AA00; }
+}
+
+.badge-86 {
+  font-size: 10px;
+  font-weight: 900;
+  color: $swiss-red;
+  border: 2px solid $swiss-red;
+  padding: 1px $space-2;
+}
+
+.role-badge {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 2px $space-2;
+  border: 2px solid;
+
+  &[data-role="admin"] { border-color: $swiss-red; color: $swiss-red; }
+  &[data-role="manager"] { border-color: #0066CC; color: #0066CC; }
+  &[data-role="cashier"] { border-color: #E5A100; color: #E5A100; }
+  &[data-role="waiter"] { border-color: $swiss-black; }
+  &[data-role="kitchen"] { border-color: #00AA00; color: #00AA00; }
+  &[data-role="bartender"] { border-color: #8B5CF6; color: #8B5CF6; }
+  &[data-role="juice_bar"] { border-color: #F97316; color: #F97316; }
+}
+
+.col-available,
+.col-86,
+.col-active,
+.col-sort { text-align: center; }
+
+.col-actions {
+  display: flex;
+  gap: $space-1;
+  justify-content: flex-end;
+}
+
+.action-btn {
+  width: 32px;
+  height: 32px;
+  border: 2px solid $swiss-black;
+  background: $swiss-white;
+  color: $swiss-black;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  .material-icons-outlined { font-size: 16px; }
+
+  &:hover { background: $swiss-muted; }
+
+  &--red {
+    border-color: $swiss-red;
+    color: $swiss-red;
+
+    &:hover { background: $swiss-red; color: $swiss-white; }
+  }
+}
+
+// --- Form Overlay ---
+.form-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.form-dialog {
+  width: 100%;
+  max-width: 440px;
+  background: $swiss-white;
+  border: 4px solid $swiss-black;
+
+  &--small { max-width: 380px; }
+}
+
+.form-dialog__header {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  padding: $space-6 $space-6 $space-4;
+
+  h3 {
+    font-size: 1.25rem;
+    font-weight: 900;
+  }
+}
+
+.form-icon {
+  font-size: 28px;
+  color: $swiss-black;
+
+  &--red { color: $swiss-red; }
+}
+
+.form-dialog__body {
+  padding: 0 $space-6 $space-5;
+
+  label {
+    display: block;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: $swiss-gray-dark;
+    margin-bottom: $space-1;
+    margin-top: $space-3;
+
+    &:first-child { margin-top: 0; }
+  }
+
+  input, select, textarea {
+    width: 100%;
+    border: 2px solid $swiss-black;
+    background: $swiss-white;
+    padding: $space-3;
+    font-family: $font-family;
+    font-size: 13px;
+    outline: none;
+
+    &:focus { border-color: $swiss-red; }
+  }
+
+  textarea { resize: none; }
+}
+
+.input-disabled {
+  background: $swiss-muted !important;
+  color: $swiss-gray-dark !important;
+  cursor: not-allowed;
+}
+
+.pin-error {
+  margin-top: $space-2;
+  padding: $space-2 $space-3;
+  background: #FFF0EE;
+  border: 2px solid $swiss-red;
+  color: $swiss-red;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.toggle-row {
+  padding-top: $space-1;
+}
+
+.toggle-btn {
+  padding: $space-2 $space-4;
+  border: 2px solid $swiss-black;
+  background: $swiss-white;
+  font-family: $font-family;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  &.on {
+    background: #00AA00;
+    border-color: #00AA00;
+    color: $swiss-white;
+  }
+}
+
+.form-dialog__actions {
+  display: flex;
+  border-top: 4px solid $swiss-black;
+}
+
+.form-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2;
+  padding: $space-4;
+  border: none;
+  font-family: $font-family;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  .material-icons-outlined { font-size: 18px; }
+
+  &--cancel {
+    background: $swiss-muted;
+    color: $swiss-black;
+    border-right: 4px solid $swiss-black;
+
+    &:hover { background: $swiss-gray; }
+  }
+
+  &--save {
+    background: $swiss-black;
+    color: $swiss-white;
+
+    &:hover { background: lighten($swiss-black, 15%); }
+    &:disabled { opacity: 0.4; cursor: not-allowed; }
+  }
+
+  &--delete {
+    background: $swiss-red;
+    color: $swiss-white;
+
+    &:hover { background: darken($swiss-red, 8%); }
+  }
+}
+
+.delete-message {
+  padding: 0 $space-6 $space-5;
+  font-size: 13px;
+  line-height: 1.5;
+  color: $swiss-gray-dark;
+}
+
+// --- Access Denied ---
+.access-denied {
+  padding: $space-20;
+  text-align: center;
+  color: $swiss-gray-dark;
+}
+
+.access-icon {
+  font-size: 64px;
+  color: $swiss-gray;
+  margin-bottom: $space-4;
+}
+
+// --- Tab-specific grid overrides ---
+.users-grid .data-header,
+.users-grid .data-row {
+  grid-template-columns: 60px 1fr 120px 80px 140px;
+}
+
+@media (max-width: 768px) {
+  .admin-page { padding: $space-4; }
+
+  .tab-bar { flex-direction: column; }
+
+  .data-header,
+  .data-row {
+    grid-template-columns: 50px 1fr 80px 100px;
+  }
+
+  .col-area,
+  .col-status,
+  .col-86 { display: none; }
+}

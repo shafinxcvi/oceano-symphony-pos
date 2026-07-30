@@ -1,0 +1,139 @@
+@use '../../../shared/design-system' as *;
+
+.page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: $space-8 $space-10;
+  border-bottom: 4px solid $swiss-black;
+  background: $swiss-white;
+  min-height: 100px;
+}
+
+.header__left {
+  display: flex;
+  align-items: flex-end;
+  gap: $space-4;
+}
+
+.header__section-number {
+  @include section-label;
+  font-size: 14px;
+  padding-bottom: $space-1;
+}
+
+.header__title-group {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+}
+
+.header__title {
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+}
+
+.header__date {
+  font-size: 12px;
+  font-weight: 500;
+  color: $swiss-gray-dark;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.header__right {
+  display: flex;
+  align-items: center;
+  gap: $space-6;
+}
+
+.header__time-block {
+  text-align: right;
+}
+
+.header__time {
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.header__status {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  padding: $space-2 $space-4;
+  border: 2px solid $swiss-black;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  background: $swiss-red;
+  animation: pulse 2s infinite;
+}
+
+.status-text {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+}
+
+.hamburger {
+  display: none;
+  width: 40px;
+  height: 40px;
+  border: 2px solid $swiss-black;
+  background: $swiss-white;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+
+  .material-icons-outlined { font-size: 20px; }
+
+  &:hover {
+    background: $swiss-black;
+    color: $swiss-white;
+  }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+@media (max-width: 768px) {
+  .page-header {
+    padding: $space-4 $space-6;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: $space-4;
+    min-height: auto;
+  }
+
+  .hamburger {
+    display: flex;
+  }
+
+  .header__left {
+    width: 100%;
+  }
+
+  .header__right {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .header__time {
+    font-size: 18px;
+  }
+
+  .header__title {
+    font-size: 1.25rem;
+  }
+}

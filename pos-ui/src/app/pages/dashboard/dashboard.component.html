@@ -1,0 +1,122 @@
+<os-header title="Dashboard" sectionNumber="01."></os-header>
+
+<div class="dashboard">
+  <!-- Stats Row -->
+  <div class="stats-row">
+    <!-- Sales: admin/manager only -->
+    <div class="stat-card animate-fade-in" *ngIf="canViewSales">
+      <div class="stat-card__pattern swiss-grid-pattern"></div>
+      <div class="stat-card__label">
+        <span class="section-label">TODAY'S SALES</span>
+      </div>
+      <div class="stat-card__value">${{ todaySales | number:'1.2-2' }}</div>
+      <div class="stat-card__meta">
+        <span class="meta-up">{{ activeOrders }} ACTIVE ORDERS</span>
+      </div>
+    </div>
+
+    <!-- My Orders: crew sees their own -->
+    <div class="stat-card animate-fade-in" [class.stat-card--accent]="!canViewSales">
+      <div class="stat-card__label">
+        <span class="section-label">{{ canViewSales ? 'TABLES' : 'MY ORDERS' }}</span>
+      </div>
+      <div class="stat-card__value" *ngIf="canViewSales">
+        {{ tableStats.occupied }}<span class="stat-card__unit">/{{ tableStats.total }}</span>
+      </div>
+      <div class="stat-card__value" *ngIf="!canViewSales">{{ userOrderCount }}</div>
+      <div class="stat-card__meta" *ngIf="canViewSales">
+        <span>{{ tableOccupancyPercent }}% OCCUPIED</span>
+      </div>
+      <div class="stat-card__meta" *ngIf="!canViewSales">
+        <span>TAKEN TODAY</span>
+      </div>
+      <div class="stat-card__bar" *ngIf="canViewSales">
+        <div class="stat-card__bar-fill" [style.width.%]="tableOccupancyPercent"></div>
+      </div>
+    </div>
+
+    <!-- Avg Order: admin/manager only -->
+    <div class="stat-card animate-fade-in" *ngIf="canViewSales" style="animation-delay: 0.1s">
+      <div class="stat-card__label">
+        <span class="section-label">AVG ORDER</span>
+      </div>
+      <div class="stat-card__value">${{ avgOrderValue | number:'1.2-2' }}</div>
+      <div class="stat-card__meta">
+        <span>PER TABLE</span>
+      </div>
+    </div>
+
+    <!-- My Sales: crew sees their own sales total -->
+    <div class="stat-card animate-fade-in" *ngIf="!canViewSales" style="animation-delay: 0.05s">
+      <div class="stat-card__label">
+        <span class="section-label">MY SALES</span>
+      </div>
+      <div class="stat-card__value">${{ userTotalSales | number:'1.2-2' }}</div>
+      <div class="stat-card__meta">
+        <span>MY REVENUE TODAY</span>
+      </div>
+    </div>
+
+    <!-- Top Item: shows differently per role -->
+    <div class="stat-card animate-fade-in" style="animation-delay: 0.15s">
+      <div class="stat-card__label">
+        <span class="section-label">{{ canViewSales ? 'TOP ITEM' : 'MY TOP ITEM' }}</span>
+      </div>
+      <div class="stat-card__value stat-card__value--small">
+        {{ userTopItems.length > 0 ? userTopItems[0].name : '—' }}
+      </div>
+      <div class="stat-card__meta" *ngIf="userTopItems.length > 0">
+        <span>{{ userTopItems[0].count }} SOLD</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Grid -->
+  <div class="dashboard-grid">
+    <!-- Recent Orders -->
+    <div class="panel animate-fade-in" style="animation-delay: 0.2s">
+      <div class="panel__header">
+        <span class="section-label">02. ORDERS</span>
+        <h3>{{ canViewSales ? 'RECENT ORDERS' : 'MY RECENT ORDERS' }}</h3>
+      </div>
+      <div class="panel__content">
+        <div class="order-list">
+          <div class="order-row" *ngFor="let order of recentOrders">
+            <div class="order-row__left">
+              <span class="order-row__number">#{{ order.id }}</span>
+              <div class="order-row__info">
+                <span class="order-row__table">TABLE {{ order.tableNumber }}</span>
+                <span class="order-row__items">{{ order.items.length }} ITEMS</span>
+              </div>
+            </div>
+            <div class="order-row__right">
+              <span class="order-status" [attr.data-status]="order.status">{{ order.status }}</span>
+              <span class="order-row__total">${{ order.total | number:'1.2-2' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- My Top Items -->
+    <div class="panel panel--accent animate-fade-in" style="animation-delay: 0.25s">
+      <div class="panel__header">
+        <span class="section-label">03. PERFORMANCE</span>
+        <h3>{{ canViewSales ? 'TOP SELLING ITEMS' : 'MY TOP ITEMS' }}</h3>
+      </div>
+      <div class="panel__content">
+        <div class="top-item" *ngFor="let item of userTopItems; let i = index">
+          <div class="top-item__rank">{{ (i + 1).toString().padStart(2, '0') }}</div>
+          <div class="top-item__info">
+            <span class="top-item__name">{{ item.name }}</span>
+            <span class="top-item__count">{{ item.count }} SOLD</span>
+          </div>
+          <div class="top-item__revenue">${{ item.revenue }}</div>
+        </div>
+        <div class="empty-state" *ngIf="userTopItems.length === 0">
+          <span>NO ORDERS YET TODAY</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

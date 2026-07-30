@@ -1,0 +1,347 @@
+<div class="order-builder">
+  <!-- Header Bar -->
+  <div class="builder-header">
+    <div class="builder-header__left">
+      <button class="back-btn" (click)="requestClose()">
+        <span class="material-icons-outlined">arrow_back</span>
+      </button>
+      <div class="builder-header__table">
+        <span class="section-label">TABLE</span>
+        <span class="table-number">{{ table?.name }}</span>
+        <span class="table-capacity" *ngIf="!showPaxSelector">{{ guestCount }} GUESTS · {{ table?.capacity }} SEATS · {{ table?.section }}</span>
+        <span class="table-capacity" *ngIf="showPaxSelector">{{ table?.capacity }} SEATS · {{ table?.section }}</span>
+      </div>
+    </div>
+    <div class="builder-header__right" *ngIf="!showPaxSelector">
+      <button class="panel-toggle"
+              [class.active]="activePanel === 'menu'"
+              (click)="activePanel = 'menu'">
+        <span class="material-icons-outlined">restaurant_menu</span>
+        MENU
+      </button>
+      <button class="panel-toggle panel-toggle--cart"
+              [class.active]="activePanel === 'cart'"
+              (click)="activePanel = 'cart'">
+        <span class="material-icons-outlined">shopping_cart</span>
+        ORDER
+        <span class="cart-badge" *ngIf="cartItemCount > 0">{{ cartItemCount }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- PAX Selector (shown first) -->
+  <div class="pax-screen" *ngIf="showPaxSelector">
+    <div class="pax-content">
+      <div class="pax-header">
+        <span class="material-icons-outlined pax-icon">groups</span>
+        <h3>NUMBER OF GUESTS</h3>
+        <span class="pax-table-name">TABLE {{ table?.name }}</span>
+      </div>
+      <div class="pax-body">
+        <div class="pax-input-wrap">
+          <input class="pax-input"
+                 type="text"
+                 readonly
+                 [value]="paxDisplay"
+                 placeholder="0">
+          <span class="pax-suffix">PAX</span>
+        </div>
+        <div class="pax-keypad">
+          <button *ngFor="let key of paxKeys" class="pax-key" (click)="paxKeyPress(key)">
+            {{ key }}
+          </button>
+        </div>
+      </div>
+      <div class="pax-actions">
+        <button class="pax-action pax-action--cancel" (click)="cancelPax()">
+          <span class="material-icons-outlined">close</span>
+          CANCEL
+        </button>
+        <button class="pax-action pax-action--confirm" [disabled]="guestCount <= 0" (click)="confirmPax()">
+          <span class="material-icons-outlined">check_circle</span>
+          CONTINUE
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Menu + Cart (shown after PAX) -->
+  <div class="builder-body" *ngIf="!showPaxSelector">
+    <!-- LEFT: Menu Panel -->
+    <div class="menu-panel" [class.hidden-mobile]="activePanel !== 'menu'">
+      <!-- Search -->
+      <div class="menu-search">
+        <span class="material-icons-outlined search-icon">search</span>
+        <input class="search-field"
+               type="text"
+               placeholder="SEARCH ITEMS..."
+               [(ngModel)]="searchQuery">
+      </div>
+
+      <!-- Category Tabs -->
+      <div class="category-bar">
+        <button class="cat-btn"
+                [class.active]="selectedCategory === null"
+                (click)="selectCategory(null)">ALL</button>
+        <button *ngFor="let cat of categories"
+                class="cat-btn"
+                [class.active]="selectedCategory === cat.id"
+                (click)="selectCategory(cat.id)">
+          {{ cat.name | uppercase }}
+        </button>
+      </div>
+
+      <!-- Menu Items Grid -->
+      <div class="menu-items-grid">
+        <div *ngFor="let item of filteredItems"
+             class="menu-item-card"
+             [class.in-cart]="getQuantityInCart(item.id) > 0"
+             (click)="addToCart(item)">
+          <div class="menu-item-card__top swiss-dots">
+            <span class="menu-item-card__price">${{ item.price | number:'1.2-2' }}</span>
+            <span class="menu-item-card__qty-badge" *ngIf="getQuantityInCart(item.id) > 0">
+              {{ getQuantityInCart(item.id) }}×
+            </span>
+          </div>
+          <div class="menu-item-card__body">
+            <span class="menu-item-card__name">{{ item.name }}</span>
+            <span class="menu-item-card__time">{{ item.prepTimeMinutes }}m</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Order Cart Panel -->
+    <div class="cart-panel" [class.hidden-mobile]="activePanel !== 'cart'">
+      <div class="cart-header">
+        <span class="section-label">ORDER SUMMARY</span>
+        <h4>TABLE {{ table?.name }}</h4>
+        <span class="cart-guests">{{ guestCount }} GUESTS</span>
+      </div>
+
+      <!-- Scrollable Content -->
+      <div class="cart-scroll">
+
+      <!-- Existing Orders -->
+      <div class="existing-orders" *ngIf="existingOrders.length > 0">
+        <div class="existing-orders__label">EXISTING ORDERS</div>
+        <div *ngFor="let order of existingOrders" class="order-card">
+          <div class="order-card__header">
+            <span class="order-card__number">{{ order.orderNumber }}</span>
+            <span class="order-card__waiter" *ngIf="order.createdByName">
+              <span class="material-icons-outlined">person</span>
+              {{ order.createdByName }}
+            </span>
+          </div>
+          <div class="order-card__items">
+            <div *ngFor="let item of order.items" class="order-card__item"
+                 [class.order-card__item--cancelled]="item.status === 'cancelled'">
+              <span class="order-card__qty">{{ item.quantity }}×</span>
+              <span class="order-card__name">{{ item.name }}</span>
+              <span class="order-card__price">${{ item.totalPrice | number:'1.2-2' }}</span>
+              <button *ngIf="canRemoveExistingItem && item.status !== 'cancelled'"
+                      class="order-card__remove"
+                      (click)="removeExistingItem(order.id, item.id, item.name)">
+                <span class="material-icons-outlined">close</span>
+              </button>
+              <span *ngIf="item.status === 'cancelled' && item.cancellationReason"
+                    class="order-card__reason">{{ item.cancellationReason }}</span>
+            </div>
+          </div>
+          <div class="order-card__footer">
+            <span class="order-card__total">
+              ${{ order.total | number:'1.2-2' }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settle Section -->
+      <div class="settle-section" *ngIf="existingOrders.length > 0">
+        <div class="settle-total">
+          <span class="settle-total__label">TOTAL DUE</span>
+          <span class="settle-total__amount">${{ existingTotal | number:'1.2-2' }}</span>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div class="cart-empty" *ngIf="cart.length === 0 && existingOrders.length === 0">
+        <span class="material-icons-outlined cart-empty-icon">add_shopping_cart</span>
+        <span>ADD ITEMS FROM THE MENU</span>
+      </div>
+
+      <!-- Cart Items -->
+      <div class="cart-items" *ngIf="cart.length > 0">
+        <div *ngFor="let item of cart; let i = index" class="cart-item">
+          <div class="cart-item__info">
+            <span class="cart-item__name">{{ item.menuItem.name }}</span>
+            <span class="cart-item__unit">${{ item.menuItem.price | number:'1.2-2' }} EA</span>
+          </div>
+          <div class="cart-item__controls">
+            <button class="qty-btn" (click)="decrementItem(i)">
+              <span class="material-icons-outlined">remove</span>
+            </button>
+            <span class="qty-display">{{ item.quantity }}</span>
+            <button class="qty-btn qty-btn--add" (click)="incrementItem(i)">
+              <span class="material-icons-outlined">add</span>
+            </button>
+          </div>
+          <div class="cart-item__right">
+            <span class="cart-item__total">${{ item.menuItem.price * item.quantity | number:'1.2-2' }}</span>
+            <button class="remove-btn" (click)="removeItem(i)">
+              <span class="material-icons-outlined">close</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Totals -->
+      <div class="cart-totals" *ngIf="cart.length > 0">
+        <div class="cart-total-row">
+          <span>SUBTOTAL</span>
+          <span>${{ subtotal | number:'1.2-2' }}</span>
+        </div>
+        <div class="cart-total-row">
+          <span>TAX (10%)</span>
+          <span>${{ tax | number:'1.2-2' }}</span>
+        </div>
+        <div class="cart-total-row cart-total-row--grand">
+          <span>TOTAL</span>
+          <span>${{ total | number:'1.2-2' }}</span>
+        </div>
+      </div>
+
+      </div><!-- end cart-scroll -->
+
+      <!-- Submit -->
+      <div class="submit-row">
+        <button class="submit-btn"
+                [disabled]="cart.length === 0"
+                (click)="showConfirmDialog = true">
+          <span class="material-icons-outlined">check_circle</span>
+          CONFIRM ORDER
+        </button>
+        <button class="settle-btn"
+                *ngIf="existingOrders.length > 0"
+                [disabled]="processingPayment || cart.length > 0"
+                (click)="showSettleDialog = true">
+          <span class="material-icons-outlined">payments</span>
+          SETTLE ${{ existingTotal | number:'1.2-2' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Order Dialog -->
+<div class="confirm-overlay" *ngIf="showConfirmDialog" (click)="cancelConfirm()">
+  <div class="confirm-dialog" (click)="$event.stopPropagation()">
+    <div class="confirm-dialog__header">
+      <span class="material-icons-outlined confirm-icon">receipt_long</span>
+      <h3>CONFIRM ORDER?</h3>
+    </div>
+    <div class="confirm-dialog__body">
+      <div class="confirm-row">
+        <span class="confirm-label">TABLE</span>
+        <span class="confirm-value">{{ table?.name }}</span>
+      </div>
+      <div class="confirm-row">
+        <span class="confirm-label">GUESTS</span>
+        <span class="confirm-value">{{ guestCount }}</span>
+      </div>
+      <div class="confirm-row">
+        <span class="confirm-label">ITEMS</span>
+        <span class="confirm-value">{{ cartItemCount }}</span>
+      </div>
+      <div class="confirm-row confirm-row--total">
+        <span class="confirm-label">TOTAL</span>
+        <span class="confirm-value">${{ total | number:'1.2-2' }}</span>
+      </div>
+    </div>
+    <div class="confirm-dialog__actions">
+      <button class="confirm-btn confirm-btn--cancel" (click)="cancelConfirm()">
+        <span class="material-icons-outlined">close</span>
+        EDIT ORDER
+      </button>
+      <button class="confirm-btn confirm-btn--confirm" (click)="confirmSubmit()">
+        <span class="material-icons-outlined">check_circle</span>
+        CONFIRM &amp; SEND
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Discard Confirmation Dialog -->
+<div class="discard-overlay" *ngIf="showDiscardDialog" (click)="cancelDiscard()">
+  <div class="discard-dialog" (click)="$event.stopPropagation()">
+    <div class="discard-dialog__header">
+      <span class="material-icons-outlined discard-icon">warning</span>
+      <h3>DISCARD ORDER?</h3>
+    </div>
+    <p class="discard-dialog__message">
+      You have {{ cartItemCount }} item{{ cartItemCount !== 1 ? 's' : '' }} in the order.
+      Going back will discard all items. This action cannot be undone.
+    </p>
+    <div class="discard-dialog__actions">
+      <button class="discard-btn discard-btn--cancel" (click)="cancelDiscard()">
+        <span class="material-icons-outlined">close</span>
+        KEEP ORDER
+      </button>
+      <button class="discard-btn discard-btn--discard" (click)="confirmDiscard()">
+        <span class="material-icons-outlined">delete</span>
+        DISCARD
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Settle Confirmation Dialog -->
+<div class="settle-overlay" *ngIf="showSettleDialog" (click)="showSettleDialog = false">
+  <div class="settle-dialog" (click)="$event.stopPropagation()">
+    <div class="settle-dialog__header">
+      <span class="material-icons-outlined settle-dialog__icon">payments</span>
+      <h3>SETTLE PAYMENT?</h3>
+    </div>
+    <div class="settle-dialog__body">
+      <div class="settle-dialog__row">
+        <span class="settle-dialog__label">TABLE</span>
+        <span class="settle-dialog__value">{{ table?.name }}</span>
+      </div>
+      <div class="settle-dialog__row">
+        <span class="settle-dialog__label">ORDERS</span>
+        <span class="settle-dialog__value">{{ existingOrders.length }}</span>
+      </div>
+      <div class="settle-dialog__row settle-dialog__row--total">
+        <span class="settle-dialog__label">TOTAL</span>
+        <span class="settle-dialog__value">${{ existingTotal | number:'1.2-2' }}</span>
+      </div>
+      <label class="settle-dialog__method-label">PAYMENT METHOD</label>
+      <div class="settle-dialog__methods">
+        <button *ngFor="let m of paymentMethods"
+                class="settle-dialog__method"
+                [class.active]="selectedPaymentMethod === m.value"
+                (click)="selectedPaymentMethod = m.value">
+          <span class="material-icons-outlined">{{ m.icon }}</span>
+          {{ m.label }}
+        </button>
+      </div>
+    </div>
+    <div class="settle-dialog__actions">
+      <button class="settle-action settle-action--cancel" (click)="showSettleDialog = false">
+        <span class="material-icons-outlined">close</span> CANCEL
+      </button>
+      <button class="settle-action settle-action--confirm" (click)="confirmSettle()" [disabled]="processingPayment">
+        <span class="material-icons-outlined">{{ processingPayment ? 'hourglass_top' : 'check_circle' }}</span>
+        {{ processingPayment ? 'PROCESSING...' : 'CONFIRM' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Remove Item Dialog -->
+<os-remove-item-dialog
+  [open]="showRemoveDialog"
+  [itemName]="removeTargetItemName"
+  (confirm)="confirmRemoveItem($event)"
+  (cancel)="cancelRemoveItem()">
+</os-remove-item-dialog>
